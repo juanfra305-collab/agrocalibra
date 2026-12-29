@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+  @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+  @font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format("woff2")}
+  @font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2")}
+  * { min-width: 0 }
+  body { @apply bg-white text-slate-900 font-medium text-[17px] leading-normal m-0; color-scheme: light; overflow-x: clip }
+  h2, h3 { @apply font-tit font-bold }
+  :focus-visible { outline: 3px solid #c2410c; outline-offset: 2px }
+  summary::-webkit-details-marker { display: none }
+}
+@layer components {
+  .wrap { @apply max-w-6xl mx-auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)) }
+  .campo { @apply w-full h-12 px-3 rounded-lg border-2 border-slate-500 bg-white text-lg font-semibold text-slate-950 }
+  .campo:focus { @apply border-agro-700 outline-none; box-shadow: 0 0 0 3px #1f6b3a55 }
+  .campo[aria-invalid=true] { @apply border-red-700 bg-red-50 }
+  select.campo { @apply text-base; padding-right: 4px }
+  .lab { @apply block font-semibold text-slate-800 mb-1 text-base }
+  .ayuda { @apply text-[15px] text-slate-600 mt-1 }
+  .btn { @apply inline-flex items-center justify-center gap-2 min-h-[52px] px-5 rounded-xl font-bold text-lg text-center cursor-pointer select-none border-2 border-transparent }
+  .btn-pri { @apply bg-agro-700 text-white hover:bg-agro-800 }
+  .btn-sec { @apply bg-white text-agro-800 border-agro-700 hover:bg-agro-50 }
+  .btn[aria-disabled=true], .btn:disabled { @apply bg-slate-200 text-slate-600 border-slate-300 cursor-not-allowed }
+  .chip { @apply min-h-[48px] px-3 rounded-lg border-2 border-slate-400 bg-white font-semibold text-slate-900 text-base leading-tight cursor-pointer }
+  .chip[aria-pressed=true] { @apply bg-agro-700 border-agro-700 text-white }
+  .sec { @apply border-b-2 border-slate-300 }
+  .sec > summary { @apply flex items-center gap-3 py-4 cursor-pointer list-none }
+  .sec > summary svg { @apply shrink-0 ml-auto transition-transform }
+  .sec[open] > summary svg { @apply rotate-180 }
+  .aviso { @apply rounded-lg px-4 py-3 bg-amber-100 text-amber-950 font-semibold }
+  .error { @apply rounded-lg px-4 py-3 bg-red-100 text-red-950 font-semibold }
+  .bloque { @apply rounded-2xl border-2 border-slate-300 overflow-hidden }
+  .cab { @apply bg-slate-800 text-white px-4 py-3 }
+  .paso { @apply flex gap-3 px-4 py-3 border-t border-slate-300 items-start }
+  .paso-n { @apply shrink-0 w-8 h-8 rounded-full bg-slate-800 text-white font-bold grid place-items-center }
+  .agua { @apply bg-sky-100 }
+}
+[hidden] { display: none !important }
+@media (max-width: 1023px) { body[data-vista=datos] #orden, body[data-vista=orden] #datos { display: none } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }
+@media print {
+  .noprint, #datos { display: none !important }
+  #orden { display: block !important }
+  body { font-size: 12pt; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  .paso, .bloque { break-inside: avoid }
+}
