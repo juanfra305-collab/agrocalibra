@@ -1,5 +1,5 @@
 const t=require('node:test'),a=require('node:assert/strict'),A=require('./calc.js');
-const P=[{nombre:'Aceite',dosis:500,unidad:'cc/ha',form:'ec',envase:20},{nombre:'WG',dosis:30,unidad:'g/ha',form:'wg',envase:1},{nombre:'Glu',dosis:2,unidad:'L/ha',form:'sl',envase:20}];
+const P=[{nombre:'Aceite',dosis:500,unidad:'cc/ha',form:'aceite',envase:20},{nombre:'WG',dosis:30,unidad:'g/ha',form:'wg',envase:1},{nombre:'Glu',dosis:2,unidad:'L/ha',form:'sl',envase:20}];
 const B={ha:92,cap:3500,tasa:100,muerto:0,cm:52.5,kmh:16,productos:P};
 const n=(x,y,e=1e-6)=>a.ok(Math.abs(x-y)<e,x+' != '+y);
 t('ejemplo 92 ha',()=>{const r=A.calcular(B);a.equal(r.llenos,2);n(r.haUltimo,22);n(r.ultimo.litros,2200);
@@ -18,5 +18,14 @@ t('volumen muerto y exceso',()=>{n(A.calcular({...B,muerto:50}).ultimo.litros,22
 t('liquidos > 40%',()=>{const r=A.calcular({...B,productos:[{nombre:'UAN',dosis:60,unidad:'L/ha',form:'foliar'}]});a.equal(r.completo.justo,true);n(r.completo.inicial,1400);n(r.completo.final,0)});
 t('envases exactos',()=>a.equal(A.calcular({...B,ha:100,productos:[{nombre:'x',dosis:0.2,unidad:'L/ha',form:'sl',envase:20}]}).totales[0].envases,1));
 t('numeros argentinos',()=>{a.equal(A.num('3.500',true),3500);a.equal(A.num('2,5'),2.5);a.equal(A.num('2.5',true),2.5);a.equal(A.num('1.234,5'),1234.5);a.ok(isNaN(A.num('-3')));a.ok(isNaN(A.num('')))});
+const M=require('./mezclas.js'),rev=(ns,c={tasa:100,tipo:'aimg'})=>M.revisar(ns.map(x=>typeof x==='string'?{nombre:x}:x),c).length;
+t('avisos de mezcla',()=>{a.equal(rev(['Enlist','Cletodim']),1);a.equal(rev(['2,4-D amina','Haloxyfop']),1);a.equal(rev(['Enlist','Glifosato potásico','Sulfato de amonio']),1);a.equal(rev(['Enlist','Glifosato']),0);
+ a.equal(rev(['Glufosinato'],{tasa:80,tipo:'aimg'}),1);a.equal(rev(['Enlist'],{tasa:60,tipo:'plano'}),2);a.equal(rev(['Glifosato','Manganeso']),1);a.equal(rev(['Coragen','Aceite metilado','Glufosinato']),0);
+ a.equal(rev([{nombre:'Marca X',activo:'haloxi'},'2,4-D éster']),1);a.equal(rev([{nombre:'Enlist',activo:'otro'},'Cletodim']),0);
+ a.equal(M.detectar('Clethodim 24'),'cleto');a.equal(M.detectar('2,4-DB'),'');a.equal(M.detectar('Round Up Full II'),'glifo')});
+t('orden de Syngenta, Enlist antes que glifosato',()=>a.deepEqual(A.calcular({...B,productos:[{nombre:'Calcio',dosis:1,unidad:'L/ha',form:'foliar'},{nombre:'Aceite',dosis:1,unidad:'L/ha',form:'aceite'},{nombre:'Glifosato',dosis:2,unidad:'L/ha',form:'sl'},{nombre:'Enlist',dosis:1,unidad:'L/ha',form:'sl'},{nombre:'Piretroide',dosis:.1,unidad:'L/ha',form:'ec'}]}).completo.items.map(p=>p.nombre),['Piretroide','Enlist','Glifosato','Aceite','Calcio']));
+t('avion y dron',()=>{const v=A.calibrarAereo(15,20,175,35);n(v.haMin,5.8333,.001);n(v.total,87.5);n(v.cc,2500);
+ const r=A.calcular({...B,cap:40,tasa:10,kmh:20,faja:10,nPicos:0});a.equal(r.llenos,23);a.equal(r.ultimo,null);n(r.cal.total,3.3333,.001);a.equal(r.cal.cc,null);
+ a.equal(rev(['Enlist'],{tasa:10,tipo:'',aereo:true}),1)});
 t('altura',()=>a.deepEqual([35,52.5,70].map(A.alturaSugerida),[40,55,75]));
 t('telefono',()=>{a.equal(A.telefono('02473 55-5123'),'5492473555123');a.equal(A.telefono('+54 9 11 5555 0123'),'5491155550123');a.equal(A.telefono('123'),null);a.equal(A.telefono(''),'')});

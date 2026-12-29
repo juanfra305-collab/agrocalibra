@@ -38,6 +38,7 @@
   .paso-n { @apply shrink-0 w-8 h-8 rounded-full bg-slate-800 text-white font-bold grid place-items-center }
   .agua { @apply bg-sky-100 }
 }
+dialog::backdrop { background: rgb(10 47 25 / .7) }
 [hidden] { display: none !important }
 @media (max-width: 1023px) { body[data-vista=datos] #orden, body[data-vista=orden] #datos { display: none } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }

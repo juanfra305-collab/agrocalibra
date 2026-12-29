@@ -9,6 +9,6 @@ App web para armar órdenes de pulverización terrestre: tanques, orden de carga
 Los datos que se cargan quedan solo en ese teléfono.
 
 ## Cambiar el código
-- calc.js: motor de cálculo. app.js: interfaz, WhatsApp y PDF. index.html: formulario. input.css: estilos (Tailwind).
+- calc.js: motor de cálculo. mezclas.js: avisos de mezcla y sus fuentes. guardados.js: historial, productos y contratistas. app.js: interfaz, WhatsApp y PDF. index.html: formulario. input.css: estilos (Tailwind).
 - Para probar: npm install, npm test y npm run build. La app armada queda en _site.
 - Cada cambio en la rama main se publica solo. Subir la versión V en sw.js para que los celulares se actualicen.

@@ -5,7 +5,7 @@ import sharp from 'sharp';
 rmSync('_site', { recursive: true, force: true });
 mkdirSync('_site/fonts', { recursive: true });
 mkdirSync('_site/icons');
-for (const f of ['index.html', 'app.js', 'calc.js', 'sw.js', 'manifest.webmanifest']) cpSync(f, '_site/' + f);
+for (const f of ['index.html', 'app.js', 'calc.js', 'mezclas.js', 'guardados.js', 'sw.js', 'manifest.webmanifest']) cpSync(f, '_site/' + f);
 const fuente = (paquete, f) => cpSync('node_modules/@fontsource/' + paquete + '/files/' + f, '_site/fonts/' + f);
 for (const w of [500, 600, 700]) fuente('barlow', 'barlow-latin-' + w + '-normal.woff2');
 fuente('barlow-semi-condensed', 'barlow-semi-condensed-latin-700-normal.woff2');

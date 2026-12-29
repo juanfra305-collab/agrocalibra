@@ -1,12 +1,15 @@
 /* Motor de cálculo de AgroCalibra. Funciones puras, sin DOM: se puede probar en Node. */
 (function (root) {
+  const Mezclas = root.Mezclas || require('./mezclas.js');
+  // Orden de carga según el informe técnico "Orden de mezcla" de Syngenta Argentina.
   const FORMULACIONES = {
     corrector: { orden: 1, nombre: 'Corrector de agua / Secuestrante', corto: 'Corrector', tip: 'Dejar actuar unos minutos antes de seguir.' },
     wg: { orden: 2, nombre: 'Gránulos dispersables / Polvo mojable (WG / WP)', corto: 'WG / WP', tip: 'Agregar de a poco y esperar que se disperse del todo.' },
     sc: { orden: 3, nombre: 'Suspensión concentrada (SC / Flowable)', corto: 'SC', tip: 'Agitar bien el envase antes de abrirlo.' },
-    sl: { orden: 4, nombre: 'Solución acuosa / Sal soluble (SL)', corto: 'SL', tip: '' },
-    foliar: { orden: 5, nombre: 'Fertilizante foliar', corto: 'Foliar', tip: '' },
-    ec: { orden: 6, nombre: 'Emulsionable / Aceite / Coadyuvante (EC / EW)', corto: 'EC / Aceite', tip: 'Siempre al final, con agitación.' },
+    sl: { orden: 5, nombre: 'Solución acuosa / Sal soluble (SL)', corto: 'SL', tip: '' },
+    aceite: { orden: 6, nombre: 'Aceite / Coadyuvante', corto: 'Aceite / Coadyuvante', tip: '' },
+    foliar: { orden: 7, nombre: 'Fertilizante foliar', corto: 'Foliar', tip: 'Al final.' },
+    ec: { orden: 4, nombre: 'Concentrado emulsionable (EC / EW)', corto: 'EC / EW', tip: '' },
   };
 
   // Caudal nominal en L/min a 3 bar y código de color ISO 10625.
@@ -50,6 +53,12 @@
     return { q, cc: q * 1000, opciones, sugerida, seg50: 50 / (kmh / 3.6) };
   }
 
+  /* Avión y dron: el caudal sale del ancho de faja. Sin cantidad de picos, solo hay caudal total. */
+  function calibrarAereo(tasa, faja, kmh, picos) {
+    const haMin = (kmh * faja) / 600, total = tasa * haMin, q = picos > 0 ? total / picos : null;
+    return { haMin, total, q, cc: q ? q * 1000 : null, opciones: [], sugerida: null };
+  }
+
   function armarTanque(ha, litros, productos) {
     const items = productos.map(p => ({ ...p, cant: p.dosisBase * ha }));
     const liquidos = items.reduce((s, p) => s + (p.liquido ? p.cant : 0), 0);
@@ -71,7 +80,7 @@
         ...p, i, liquido: esLiquido(p.unidad), orden: FORMULACIONES[p.form].orden,
         dosisBase: esChica(p.unidad) ? p.dosis / 1000 : p.dosis,
       }))
-      .sort((a, b) => a.orden - b.orden || a.i - b.i);
+      .sort((a, b) => a.orden - b.orden || Mezclas.desempate(a) - Mezclas.desempate(b) || a.i - b.i);
     const completo = llenos ? armarTanque(haTanque, d.cap, productos) : null;
     const ultimo = haUltimo ? armarTanque(haUltimo, haUltimo * d.tasa + d.muerto, productos) : null;
     const totales = productos.map(p => {
@@ -82,7 +91,7 @@
     return {
       haTanque, llenos, haUltimo, completo, ultimo, totales,
       excede: !!ultimo && ultimo.litros > d.cap + 1e-6,
-      cal: calibrar(d.tasa, d.cm, d.kmh),
+      cal: d.faja ? calibrarAereo(d.tasa, d.faja, d.kmh, d.nPicos) : calibrar(d.tasa, d.cm, d.kmh),
     };
   }
 
@@ -96,7 +105,7 @@
     return t.length === 10 ? '549' + t : null;
   }
 
-  const api = { FORMULACIONES, PASTILLAS, PMIN, PMAX, num, alturaSugerida, presion, calibrar, calcular, telefono };
+  const api = { FORMULACIONES, PASTILLAS, PMIN, PMAX, num, alturaSugerida, presion, calibrar, calibrarAereo, calcular, telefono };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Agro = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -19,7 +19,8 @@
     <div>
       <div class="flex items-center justify-between gap-3">
         <h1 class="font-tit font-bold text-2xl leading-tight">AgroCalibra <span class="block text-base font-sans font-semibold text-agro-100">Orden de Pulverización</span></h1>
-        <button type="button" id="nueva" class="noprint min-h-[44px] px-4 rounded-lg border-2 border-white/60 font-semibold">Nueva orden</button>
+        <button type="button" id="nueva" class="noprint ml-auto min-h-[44px] px-3 rounded-lg border-2 border-white/60 font-semibold leading-tight">Nueva</button>
+        <button type="button" id="verHistorial" class="noprint min-h-[44px] px-3 rounded-lg border-2 border-white/60 font-semibold leading-tight">Historial</button>
       </div>
       <p id="titulo" class="font-tit font-bold text-[28px] lg:text-4xl leading-tight mt-3"></p>
       <p id="resumen" class="text-lg font-semibold text-caldo mt-1" aria-live="polite"></p>
@@ -41,6 +42,10 @@
     <details class="sec" id="sA" open>
       <summary><h2 class="text-2xl">Lote y equipo</h2><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary>
       <div class="grid gap-4 pb-6">
+        <fieldset>
+          <legend class="lab">Equipo</legend>
+          <div class="grid grid-cols-3 gap-2"><button type="button" class="chip" data-equipo="terrestre">Terrestre</button><button type="button" class="chip" data-equipo="avion">Avión</button><button type="button" class="chip" data-equipo="dron">Dron</button></div>
+        </fieldset>
         <div><label class="lab" for="lote">Lote / cultivo</label><input class="campo" id="lote" maxlength="80"></div>
         <div class="grid grid-cols-2 gap-3 items-end">
           <div><label class="lab" for="ha">Superficie (ha)</label><input class="campo" id="ha" inputmode="decimal"></div>
@@ -48,7 +53,8 @@
         </div>
         <div>
           <label class="lab" for="tasa">Tasa de aplicación (L/ha)</label><input class="campo" id="tasa" inputmode="numeric">
-          <div class="grid grid-cols-2 gap-3 mt-2">
+          <p class="ayuda" id="tasaTxt"></p>
+          <div class="grid grid-cols-2 gap-3 mt-2" data-solo="terrestre">
             <button type="button" class="chip py-2" data-tasa="60" data-min="50" data-max="70">Sistémico<br>50 a 70 L/ha</button>
             <button type="button" class="chip py-2" data-tasa="110" data-min="100" data-max="120">Contacto / canopeo cerrado<br>100 a 120 L/ha</button>
           </div>
@@ -60,7 +66,12 @@
     <details class="sec" id="sB">
       <summary><h2 class="text-2xl">Calibración</h2><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary>
       <div class="grid gap-4 pb-6">
-        <fieldset>
+        <div class="grid grid-cols-2 gap-3 items-end" data-solo="aereo">
+          <div><label class="lab" for="faja">Ancho de faja (m)</label><input class="campo" id="faja" inputmode="decimal"></div>
+          <div><label class="lab" for="nPicos">Picos activos</label><input class="campo" id="nPicos" inputmode="numeric" placeholder="Opcional"></div>
+        </div>
+        <p class="ayuda -mt-2" id="fajaTxt" data-solo="aereo"></p>
+        <fieldset data-solo="terrestre">
           <legend class="lab">Distancia entre picos (cm)</legend>
           <div class="grid grid-cols-4 gap-2" id="picos">
             <button type="button" class="chip" data-pico="35">35</button><button type="button" class="chip" data-pico="52,5">52,5</button><button type="button" class="chip" data-pico="70">70</button><button type="button" class="chip" data-pico="otro">Otro</button>
@@ -69,15 +80,15 @@
         </fieldset>
         <div class="grid grid-cols-2 gap-3 items-end">
           <div><label class="lab" for="kmh">Velocidad (km/h)</label><input class="campo" id="kmh" inputmode="decimal"></div>
-          <div><label class="lab" for="altura">Botalón (cm)</label><input class="campo" id="altura" inputmode="numeric"></div>
+          <div><label class="lab" for="altura" id="alturaLab">Botalón (cm)</label><input class="campo" id="altura" inputmode="numeric"></div>
         </div>
         <p class="ayuda -mt-2"><span id="alturaTxt"></span> <button type="button" id="alturaAuto" class="underline font-bold text-agro-700 min-h-[44px]">Usar la sugerida</button></p>
-        <div><label class="lab" for="tipo">Tipo de pastilla</label><select class="campo" id="tipo"></select></div>
-        <div><label class="lab" for="montada">Calibre</label><select class="campo" id="montada"></select><p class="ayuda" id="montadaTxt"></p></div>
+        <div data-solo="terrestre"><label class="lab" for="tipo">Tipo de pastilla</label><select class="campo" id="tipo"></select></div>
+        <div data-solo="terrestre"><label class="lab" for="montada">Calibre</label><select class="campo" id="montada"></select><p class="ayuda" id="montadaTxt"></p></div>
         <div class="rounded-xl bg-agro-50 p-4">
-          <h3 class="text-xl">Prueba de jarra</h3>
+          <h3 class="text-xl" id="jarraTit">Prueba de jarra</h3>
           <p id="jarraTxt" class="mt-1"></p>
-          <label class="lab mt-3" for="medido">Lo que juntaste en 1 minuto (cc)</label><input class="campo" id="medido" inputmode="numeric" placeholder="Opcional">
+          <div id="medidoBox"><label class="lab mt-3" for="medido">Lo que juntaste en 1 minuto por pico (cc)</label><input class="campo" id="medido" inputmode="numeric" placeholder="Opcional"></div>
           <p id="jarraRes" class="font-bold mt-2" aria-live="polite"></p>
         </div>
       </div>
@@ -87,6 +98,7 @@
       <summary><h2 class="text-2xl">Receta agronómica</h2><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary>
       <div class="pb-6">
         <p class="ayuda mb-3 -mt-2">Cargalos en cualquier orden. La app los ordena para el tanque.</p>
+        <div id="misProductos" class="mb-4"><p class="lab">Tus productos: tocá para agregar</p><div id="listaProductos" class="flex flex-wrap gap-2"></div></div>
         <div id="productos" class="grid gap-4"></div>
         <button type="button" id="agregar" class="btn btn-sec w-full mt-4">+ Agregar producto</button>
       </div>
@@ -95,7 +107,10 @@
     <details class="sec" id="sD">
       <summary><h2 class="text-2xl">Envío al contratista</h2><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary>
       <div class="grid gap-4 pb-6">
+        <div id="misContratistas"><p class="lab">Tus contratistas</p><div id="listaContratistas" class="flex flex-wrap gap-2"></div></div>
+        <div><label class="lab" for="contratista">Contratista</label><input class="campo" id="contratista" maxlength="60" placeholder="Opcional"></div>
         <div><label class="lab" for="tel">WhatsApp del contratista</label><input class="campo" id="tel" type="tel" inputmode="tel" aria-describedby="telTxt"><p class="ayuda" id="telTxt"></p></div>
+        <button type="button" id="guardarContratista" class="btn btn-sec">Guardar contratista</button>
         <div><label class="lab" for="obs">Observaciones</label><textarea class="campo h-28 py-2" id="obs" maxlength="600" placeholder="Ej.: dejar 20 m sin aplicar contra el monte"></textarea></div>
       </div>
     </details>
@@ -105,6 +120,7 @@
     <div id="salida" class="grid gap-6"></div>
     <div class="noprint mt-6 grid gap-3">
       <a id="wa" class="btn btn-pri" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button type="button" id="guardarOrden" class="btn btn-sec">Guardar en el historial</button>
       <button type="button" id="copiar" class="btn btn-sec">Copiar orden para WhatsApp</button>
       <div class="grid grid-flow-col auto-cols-fr gap-3"><button type="button" id="pdf" class="btn btn-sec px-2">Exportar PDF</button><button type="button" id="imprimir" class="btn btn-sec px-2">Imprimir</button></div>
       <details class="mt-1"><summary class="font-bold underline cursor-pointer min-h-[44px] py-2">Ver el mensaje de WhatsApp</summary><pre id="previa" class="whitespace-pre-wrap font-sans text-base bg-agro-50 rounded-xl p-4" style="overflow-wrap:anywhere"></pre></details>
@@ -121,7 +137,18 @@
 </nav>
 <div id="toast" role="status" hidden class="noprint fixed left-4 right-4 bottom-24 lg:bottom-6 mx-auto max-w-md bg-slate-900 text-white rounded-xl px-4 py-3 font-semibold z-20 flex items-center justify-between gap-3"></div>
 
+<dialog id="historial" class="w-full max-w-xl rounded-2xl p-0 text-slate-900" aria-labelledby="tHist">
+  <div class="p-4 grid gap-4">
+    <div class="flex items-center justify-between gap-3"><h2 id="tHist" class="text-2xl">Historial de órdenes</h2><button type="button" id="cerrarHist" class="chip">Cerrar</button></div>
+    <div><label class="lab" for="buscarHist">Buscar lote, producto o contratista</label><input class="campo" id="buscarHist" type="search"></div>
+    <ul id="listaHist" class="grid gap-3"></ul>
+    <p class="ayuda">Queda guardado solo en este teléfono. Si borrás los datos del navegador, se pierde.</p>
+  </div>
+</dialog>
+
+<script src="mezclas.js"></script>
 <script src="calc.js"></script>
 <script src="app.js"></script>
+<script src="guardados.js"></script>
 </body>
 </html>
